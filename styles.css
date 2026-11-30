@@ -79,6 +79,13 @@ h2 { font-size: 18px; letter-spacing: -.02em; }
 .modal-card p:not(.eyebrow) { color: var(--muted); }
 .modal-card strong { color: var(--text); }
 .primary-button { width: 100%; margin-top: 24px; padding: 14px; background: linear-gradient(135deg, var(--accent), #9a5dff); color: white; }
-
+/* Рекламный блок Яндекса */
+.yandex-ad-container {
+  width: 100%;
+  max-width: 100%;
+  margin: 24px auto 16px;
+  overflow: hidden;
+  text-align: center;
+}
 @keyframes pop { 50% { transform: scale(1.18); filter: brightness(1.7); } 100% { transform: scale(.2); opacity: 0; } }
 @media (max-width: 430px) { .app-shell { width: min(100% - 20px, 620px); padding-top: 22px; } .game-card, .pieces-card { padding: 15px; border-radius: 17px; } .board { gap: 4px; } .cell { border-radius: 5px; } .piece-block { width: 15px; height: 15px; border-radius: 4px; } }
