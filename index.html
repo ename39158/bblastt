@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#10162f" />
+  <title>Block Blast — Neon Blocks</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">BLOCK BLAST</p>
+        <h1>Neon Blocks</h1>
+      </div>
+      <button id="new-game" class="ghost-button" type="button">Новая игра</button>
+    </header>
+
+    <section class="stats" aria-label="Статистика игры">
+      <div class="stat-card"><span>Счёт</span><strong id="score">0</strong></div>
+      <div class="stat-card"><span>Рекорд</span><strong id="best-score">0</strong></div>
+      <div class="stat-card"><span>Комбо</span><strong id="combo">0</strong></div>
+    </section>
+
+    <section class="game-card">
+      <div class="game-heading">
+        <div>
+          <h2>Заполни поле</h2>
+          <p id="status" role="status">Выбери фигуру снизу и размести её на поле</p>
+        </div>
+        <div class="level-pill">8 × 8</div>
+      </div>
+      <div id="board" class="board" role="grid" aria-label="Игровое поле"></div>
+    </section>
+
+    <section class="pieces-card">
+      <div class="pieces-heading">
+        <h2>Твои фигуры</h2>
+        <span>Нажми, чтобы выбрать</span>
+      </div>
+      <div id="pieces" class="pieces" aria-label="Доступные фигуры"></div>
+    </section>
+
+    <p class="hint">Линия очищается, когда заполнена целиком. Заполняй несколько линий сразу — получишь больше очков.</p>
+  </main>
+
+  <div id="game-over" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="game-over-title">
+    <div class="modal-card">
+      <span class="modal-icon">✦</span>
+      <p class="eyebrow">ИГРА ОКОНЧЕНА</p>
+      <h2 id="game-over-title">Поле заполнено</h2>
+      <p>Твой результат: <strong id="final-score">0</strong></p>
+      <button id="play-again" class="primary-button" type="button">Играть снова</button>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
