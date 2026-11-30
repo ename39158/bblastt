@@ -27,9 +27,17 @@
       <div class="game-heading">
         <div>
           <h2>Заполни поле</h2>
-          <p id="status" role="status">Выбери фигуру снизу и размести её на поле</p>
+          <p id="status" role="status">Перетащи фигуру на поле или выбери её кликом</p>
         </div>
-        <div class="level-pill">8 × 8</div>
+        <label class="size-control">Сетка
+          <select id="grid-size" aria-label="Размер игровой сетки">
+            <option value="6">6 × 6</option>
+            <option value="7">7 × 7</option>
+            <option value="8" selected>8 × 8</option>
+            <option value="9">9 × 9</option>
+            <option value="10">10 × 10</option>
+          </select>
+        </label>
       </div>
       <div id="board" class="board" role="grid" aria-label="Игровое поле"></div>
     </section>
@@ -37,7 +45,7 @@
     <section class="pieces-card">
       <div class="pieces-heading">
         <h2>Твои фигуры</h2>
-        <span>Нажми, чтобы выбрать</span>
+        <span>Перетащи или нажми, чтобы выбрать</span>
       </div>
       <div id="pieces" class="pieces" aria-label="Доступные фигуры"></div>
     </section>

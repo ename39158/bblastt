@@ -1,4 +1,5 @@
-const SIZE = 8;
+const MIN_SIZE = 6;
+const MAX_SIZE = 10;
 const COLORS = ['#7c6cff', '#42d8ff', '#ff6b9d', '#ffd166', '#5ee6a8', '#ff8b5e'];
 const SHAPES = [
   [[1]], [[1, 1]], [[1, 1, 1]], [[1, 1, 1, 1]],
@@ -16,16 +17,25 @@ const comboElement = document.querySelector('#combo');
 const statusElement = document.querySelector('#status');
 const modalElement = document.querySelector('#game-over');
 const finalScoreElement = document.querySelector('#final-score');
+const gridSizeElement = document.querySelector('#grid-size');
 
 let board = [];
 let pieces = [];
 let selectedPiece = null;
+let gridSize = Number(localStorage.getItem('block-blast-grid-size') || 8);
 let score = 0;
 let combo = 0;
 let bestScore = Number(localStorage.getItem('block-blast-best') || 0);
+let draggingPiece = null;
+let dragStarted = false;
+let dragCell = null;
+let suppressNextClick = false;
+
+if (gridSize < MIN_SIZE || gridSize > MAX_SIZE) gridSize = 8;
+gridSizeElement.value = String(gridSize);
 
 function newGame() {
-  board = Array.from({ length: SIZE }, () => Array(SIZE).fill(null));
+  board = Array.from({ length: gridSize }, () => Array(gridSize).fill(null));
   pieces = createPieces();
   selectedPiece = null;
   score = 0;
@@ -34,7 +44,8 @@ function newGame() {
   updateStats();
   renderBoard();
   renderPieces();
-  setStatus('Выбери фигуру снизу и размести её на поле');
+  boardElement.style.setProperty('--grid-size', gridSize);
+  setStatus('Перетащи фигуру на поле или выбери её кликом');
 }
 
 function createPieces() {
@@ -81,6 +92,7 @@ function renderPieces() {
     slot.setAttribute('aria-label', `Фигура ${index + 1}`);
     slot.disabled = piece.used;
     slot.addEventListener('click', () => selectPiece(index));
+    slot.addEventListener('pointerdown', event => startPieceDrag(event, index));
     const preview = document.createElement('div');
     preview.className = 'piece';
     piece.shape.forEach(row => {
@@ -101,10 +113,14 @@ function renderPieces() {
 
 function selectPiece(index) {
   if (pieces[index].used) return;
+  if (suppressNextClick) {
+    suppressNextClick = false;
+    return;
+  }
   selectedPiece = selectedPiece === index ? null : index;
   clearPreview();
   renderPieces();
-  setStatus(selectedPiece === null ? 'Выбери фигуру снизу и размести её на поле' : 'Теперь выбери клетку для размещения');
+  setStatus(selectedPiece === null ? 'Перетащи фигуру на поле или выбери её кликом' : 'Теперь выбери клетку для размещения');
 }
 
 function getCells(shape, row, col) {
@@ -116,7 +132,7 @@ function getCells(shape, row, col) {
 }
 
 function canPlace(shape, row, col) {
-  return getCells(shape, row, col).every(([r, c]) => r >= 0 && r < SIZE && c >= 0 && c < SIZE && !board[r][c]);
+  return getCells(shape, row, col).every(([r, c]) => r >= 0 && r < gridSize && c >= 0 && c < gridSize && !board[r][c]);
 }
 
 function preview(row, col) {
@@ -125,12 +141,68 @@ function preview(row, col) {
   const piece = pieces[selectedPiece];
   if (!canPlace(piece.shape, row, col)) return;
   getCells(piece.shape, row, col).forEach(([r, c]) => {
-    const cell = boardElement.children[r * SIZE + c];
+    const cell = boardElement.children[r * gridSize + c];
     cell.classList.add('preview');
   });
 }
 
 function clearPreview() { boardElement.querySelectorAll('.preview').forEach(cell => cell.classList.remove('preview')); }
+
+function startPieceDrag(event, index) {
+  if (pieces[index].used || event.button > 0) return;
+  draggingPiece = index;
+  dragStarted = false;
+  dragCell = null;
+  event.currentTarget.setPointerCapture(event.pointerId);
+  event.currentTarget.addEventListener('pointermove', movePieceDrag);
+  event.currentTarget.addEventListener('pointerup', endPieceDrag, { once: true });
+  event.currentTarget.addEventListener('pointercancel', cancelPieceDrag, { once: true });
+}
+
+function movePieceDrag(event) {
+  if (draggingPiece === null) return;
+  if (!dragStarted) {
+    dragStarted = true;
+    selectedPiece = draggingPiece;
+    setStatus('Отпусти фигуру над подходящей клеткой');
+  }
+  const cell = document.elementFromPoint(event.clientX, event.clientY)?.closest('.cell');
+  clearPreview();
+  dragCell = null;
+  if (!cell || !boardElement.contains(cell)) return;
+  const row = Number(cell.dataset.row);
+  const col = Number(cell.dataset.col);
+  dragCell = { row, col };
+  preview(row, col);
+}
+
+function endPieceDrag(event) {
+  event.currentTarget.removeEventListener('pointermove', movePieceDrag);
+  if (draggingPiece !== null && dragStarted) {
+    suppressNextClick = true;
+    if (dragCell && canPlace(pieces[draggingPiece].shape, dragCell.row, dragCell.col)) {
+      placeSelected(dragCell.row, dragCell.col);
+    } else {
+      selectedPiece = null;
+      renderPieces();
+      setStatus('Фигура не помещается в эту клетку');
+    }
+  }
+  resetDragState();
+  setTimeout(() => { suppressNextClick = false; }, 0);
+}
+
+function cancelPieceDrag(event) {
+  event.currentTarget.removeEventListener('pointermove', movePieceDrag);
+  resetDragState();
+}
+
+function resetDragState() {
+  clearPreview();
+  draggingPiece = null;
+  dragStarted = false;
+  dragCell = null;
+}
 
 function placeSelected(row, col) {
   if (selectedPiece === null) { setStatus('Сначала выбери одну из фигур'); return; }
@@ -160,7 +232,7 @@ function placeSelected(row, col) {
 
 function findCompletedLines() {
   const rows = board.map((row, index) => row.every(Boolean) ? index : -1).filter(index => index >= 0);
-  const cols = Array.from({ length: SIZE }, (_, col) => board.every(row => row[col]) ? col : -1).filter(index => index >= 0);
+  const cols = Array.from({ length: gridSize }, (_, col) => board.every(row => row[col]) ? col : -1).filter(index => index >= 0);
   return { rows, cols, total: rows.length + cols.length };
 }
 
@@ -181,8 +253,8 @@ function isGameOver() {
 }
 
 function hasAnyPlacement(shape) {
-  for (let row = 0; row < SIZE; row += 1) {
-    for (let col = 0; col < SIZE; col += 1) if (canPlace(shape, row, col)) return true;
+  for (let row = 0; row < gridSize; row += 1) {
+    for (let col = 0; col < gridSize; col += 1) if (canPlace(shape, row, col)) return true;
   }
   return false;
 }
@@ -194,4 +266,9 @@ function showGameOver() {
 
 document.querySelector('#new-game').addEventListener('click', newGame);
 document.querySelector('#play-again').addEventListener('click', newGame);
+gridSizeElement.addEventListener('change', () => {
+  gridSize = Number(gridSizeElement.value);
+  localStorage.setItem('block-blast-grid-size', String(gridSize));
+  newGame();
+});
 newGame();
