@@ -31,6 +31,8 @@ let dragCell = null;
 let suppressNextClick = false;
 let soundEnabled = localStorage.getItem('block-puzzle-sound') !== 'off';
 let audioContext = null;
+let dragPreviewElement = null;
+let dragSourceElement = null;
 
 soundToggleElement.textContent = soundEnabled ? '♬' : '♩';
 
@@ -165,9 +167,11 @@ function clearPreview() { boardElement.querySelectorAll('.preview').forEach(cell
 
 function startPieceDrag(event, index) {
   if (pieces[index].used || event.button > 0) return;
+  event.preventDefault();
   draggingPiece = index;
   dragStarted = false;
   dragCell = null;
+  dragSourceElement = event.currentTarget;
   event.currentTarget.setPointerCapture(event.pointerId);
   event.currentTarget.addEventListener('pointermove', movePieceDrag);
   event.currentTarget.addEventListener('pointerup', endPieceDrag, { once: true });
@@ -179,8 +183,14 @@ function movePieceDrag(event) {
   if (!dragStarted) {
     dragStarted = true;
     selectedPiece = draggingPiece;
+    dragPreviewElement = dragSourceElement.querySelector('.piece').cloneNode(true);
+    dragPreviewElement.classList.add('drag-preview');
+    document.body.appendChild(dragPreviewElement);
+    dragSourceElement.classList.add('dragging-source');
     setStatus('Отпусти фигуру над подходящей клеткой');
   }
+  dragPreviewElement.style.left = `${event.clientX}px`;
+  dragPreviewElement.style.top = `${event.clientY}px`;
   const cell = document.elementFromPoint(event.clientX, event.clientY)?.closest('.cell');
   clearPreview();
   dragCell = null;
@@ -214,6 +224,10 @@ function cancelPieceDrag(event) {
 
 function resetDragState() {
   clearPreview();
+  dragPreviewElement?.remove();
+  dragSourceElement?.classList.remove('dragging-source');
+  dragPreviewElement = null;
+  dragSourceElement = null;
   draggingPiece = null;
   dragStarted = false;
   dragCell = null;
