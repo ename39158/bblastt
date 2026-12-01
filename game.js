@@ -1,5 +1,4 @@
-const MIN_SIZE = 6;
-const MAX_SIZE = 10;
+const GRID_SIZE = 8;
 const COLORS = ['#7c6cff', '#42d8ff', '#ff6b9d', '#ffd166', '#5ee6a8', '#ff8b5e'];
 const SHAPES = [
   [[1]], [[1, 1]], [[1, 1, 1]], [[1, 1, 1, 1]],
@@ -17,12 +16,12 @@ const comboElement = document.querySelector('#combo');
 const statusElement = document.querySelector('#status');
 const modalElement = document.querySelector('#game-over');
 const finalScoreElement = document.querySelector('#final-score');
-const gridSizeElement = document.querySelector('#grid-size');
+const soundToggleElement = document.querySelector('#sound-toggle');
 
 let board = [];
 let pieces = [];
 let selectedPiece = null;
-let gridSize = Number(localStorage.getItem('block-blast-grid-size') || 8);
+const gridSize = GRID_SIZE;
 let score = 0;
 let combo = 0;
 let bestScore = Number(localStorage.getItem('block-blast-best') || 0);
@@ -30,9 +29,10 @@ let draggingPiece = null;
 let dragStarted = false;
 let dragCell = null;
 let suppressNextClick = false;
+let soundEnabled = localStorage.getItem('block-puzzle-sound') !== 'off';
+let audioContext = null;
 
-if (gridSize < MIN_SIZE || gridSize > MAX_SIZE) gridSize = 8;
-gridSizeElement.value = String(gridSize);
+soundToggleElement.textContent = soundEnabled ? '♬' : '♩';
 
 function newGame() {
   board = Array.from({ length: gridSize }, () => Array(gridSize).fill(null));
@@ -44,8 +44,7 @@ function newGame() {
   updateStats();
   renderBoard();
   renderPieces();
-  boardElement.style.setProperty('--grid-size', gridSize);
-  setStatus('Перетащи фигуру на поле или выбери её кликом');
+  setStatus('Перетащи фигуру на поле');
 }
 
 function createPieces() {
@@ -62,6 +61,22 @@ function updateStats() {
 }
 
 function setStatus(message) { statusElement.textContent = message; }
+
+function playTone(frequency, duration = 0.06) {
+  if (!soundEnabled) return;
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextClass) return;
+  audioContext ||= new AudioContextClass();
+  const oscillator = audioContext.createOscillator();
+  const gain = audioContext.createGain();
+  oscillator.frequency.value = frequency;
+  oscillator.type = 'sine';
+  gain.gain.setValueAtTime(0.045, audioContext.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + duration);
+  oscillator.connect(gain).connect(audioContext.destination);
+  oscillator.start();
+  oscillator.stop(audioContext.currentTime + duration);
+}
 
 function renderBoard() {
   boardElement.innerHTML = '';
@@ -120,7 +135,7 @@ function selectPiece(index) {
   selectedPiece = selectedPiece === index ? null : index;
   clearPreview();
   renderPieces();
-  setStatus(selectedPiece === null ? 'Перетащи фигуру на поле или выбери её кликом' : 'Теперь выбери клетку для размещения');
+  setStatus(selectedPiece === null ? 'Перетащи фигуру на поле' : 'Теперь выбери клетку для размещения');
 }
 
 function getCells(shape, row, col) {
@@ -211,9 +226,11 @@ function placeSelected(row, col) {
   getCells(piece.shape, row, col).forEach(([r, c]) => { board[r][c] = piece.color; });
   piece.used = true;
   score += getCells(piece.shape, row, col).length;
+  playTone(360);
   selectedPiece = null;
   const cleared = findCompletedLines();
   if (cleared.total) {
+    playTone(560, 0.12);
     combo += 1;
     score += cleared.total * 10 + Math.max(0, cleared.total - 1) * 10 * combo;
     clearLines(cleared.rows, cleared.cols);
@@ -266,9 +283,9 @@ function showGameOver() {
 
 document.querySelector('#new-game').addEventListener('click', newGame);
 document.querySelector('#play-again').addEventListener('click', newGame);
-gridSizeElement.addEventListener('change', () => {
-  gridSize = Number(gridSizeElement.value);
-  localStorage.setItem('block-blast-grid-size', String(gridSize));
-  newGame();
+soundToggleElement.addEventListener('click', () => {
+  soundEnabled = !soundEnabled;
+  localStorage.setItem('block-puzzle-sound', soundEnabled ? 'on' : 'off');
+  soundToggleElement.textContent = soundEnabled ? '♬' : '♩';
 });
 newGame();

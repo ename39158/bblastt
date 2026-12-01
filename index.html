@@ -3,72 +3,55 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#10162f" />
-  <title>Block Blast — Neon Blocks</title>
+  <meta name="theme-color" content="#f6a11a" />
+  <title>Block Puzzle</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <main class="app-shell">
     <header class="topbar">
-      <div>
-        <p class="eyebrow">BLOCK BLAST</p>
-        <h1>Neon Blocks</h1>
+      <button id="new-game" class="icon-button" type="button" aria-label="Начать новую игру">↻</button>
+      <div class="brand" aria-label="Block Puzzle">
+        <span class="brand-mark">✦</span>
+        <h1>BLOCK <b>PUZZLE</b></h1>
       </div>
-      <button id="new-game" class="ghost-button" type="button">Новая игра</button>
+      <button id="sound-toggle" class="icon-button" type="button" aria-label="Включить или выключить звук">♬</button>
     </header>
 
-    <section class="stats" aria-label="Статистика игры">
-      <div class="stat-card"><span>Счёт</span><strong id="score">0</strong></div>
-      <div class="stat-card"><span>Рекорд</span><strong id="best-score">0</strong></div>
-      <div class="stat-card"><span>Комбо</span><strong id="combo">0</strong></div>
+    <section class="scoreboard" aria-label="Статистика игры">
+      <div class="score-main"><span>СЧЁТ</span><strong id="score">0</strong></div>
+      <div class="score-side"><span>РЕКОРД</span><strong id="best-score">0</strong></div>
+      <div class="score-side streak"><span>СЕРИЯ</span><strong id="combo">0</strong></div>
     </section>
 
-    <section class="game-card">
-      <div class="game-heading">
-        <div>
-          <h2>Заполни поле</h2>
-          <p id="status" role="status">Перетащи фигуру на поле или выбери её кликом</p>
-        </div>
-        <label class="size-control">Сетка
-          <select id="grid-size" aria-label="Размер игровой сетки">
-            <option value="6">6 × 6</option>
-            <option value="7">7 × 7</option>
-            <option value="8" selected>8 × 8</option>
-            <option value="9">9 × 9</option>
-            <option value="10">10 × 10</option>
-          </select>
-        </label>
+    <section class="game-card" aria-label="Игровое поле">
+      <div class="board-wrap">
+        <div id="board" class="board" role="grid" aria-label="Игровое поле"></div>
       </div>
-      <div id="board" class="board" role="grid" aria-label="Игровое поле"></div>
+      <p id="status" class="status" role="status">Перетащи фигуру на поле</p>
     </section>
 
     <section class="pieces-card">
       <div class="pieces-heading">
-        <h2>Твои фигуры</h2>
-        <span>Перетащи или нажми, чтобы выбрать</span>
+        <h2>ТВОИ ФИГУРЫ</h2>
+        <span>Выбери и поставь</span>
       </div>
       <div id="pieces" class="pieces" aria-label="Доступные фигуры"></div>
     </section>
 
-    <p class="hint">Линия очищается, когда заполнена целиком. Заполняй несколько линий сразу — получишь больше очков.</p>
+    <p class="hint">Заполняй линии по горизонтали или вертикали, чтобы очистить их.</p>
   </main>
 
   <div id="game-over" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="game-over-title">
     <div class="modal-card">
       <span class="modal-icon">✦</span>
-      <p class="eyebrow">ИГРА ОКОНЧЕНА</p>
-      <h2 id="game-over-title">Поле заполнено</h2>
-      <p>Твой результат: <strong id="final-score">0</strong></p>
+      <p class="eyebrow">ХОРОШАЯ ИГРА</p>
+      <h2 id="game-over-title">Попробуешь ещё?</h2>
+      <p>Твой счёт: <strong id="final-score">0</strong></p>
       <button id="play-again" class="primary-button" type="button">Играть снова</button>
     </div>
   </div>
 
-      <!-- Реклама Яндекса -->
-    <div id="yandex-ad-container" class="yandex-ad-container">
-      <script src="https://yandex.ru/ads/system/context.js" async></script>
-      <script data-page-id="20545796" src="https://yandex.ru/ads/system/ap-loader.js" async></script>
-    </div>
-
-    <script src="game.js"></script>
-  </body>
+  <script src="game.js"></script>
+</body>
 </html>
